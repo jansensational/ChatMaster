@@ -17,6 +17,7 @@ local ENTRIES = {
   { "Chat Master options", function() ns.OpenOptions() end },
   { "Tab layouts", function() ns.OpenTabs() end },
   { "Copy this window", function(cf) ns.ShowCopy(cf) end },
+  { "Friends", function() if ToggleFriendsFrame then ToggleFriendsFrame(1) end end },
 }
 
 -- Modern clients: the tab menu is built with the Menu API.

@@ -61,7 +61,9 @@ function ns.RestoreChatLog()
     if cf then
       for _, l in ipairs(lines) do
         if not (ns.IsOthersCraftingLine and ns.IsOthersCraftingLine(l[1])) then
-          pcall(cf.AddMessage, cf, l[1], l[2], l[3], l[4])
+          -- Lines saved by older versions used the old link format.
+          local text = type(l[1]) == "string" and l[1]:gsub("|Hcmurl:", "|Haddon:ChatMaster:url:") or l[1]
+          pcall(cf.AddMessage, cf, text, l[2], l[3], l[4])
         end
       end
       pcall(cf.AddMessage, cf, DIVIDER)

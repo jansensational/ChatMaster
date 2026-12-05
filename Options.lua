@@ -10,6 +10,7 @@ local CHECKS = {
   { "fontOutline", "Outline chat text", true },
   { "editBoxTop",  "Put the typing box above the chat", true },
   { "copyButton",  "Show a copy button when hovering a chat window", true },
+  { "showFriends", "Show the friends button", true },
   { header = "Text" },
   { "shortChannels", "Short channel names ([T], [G], [P] ...)", true },
   { "timestamps",    "Timestamps (off if Blizzard's timestamps are on)", true },

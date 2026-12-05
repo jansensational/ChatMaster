@@ -298,7 +298,13 @@ function ns.EdgeFrames()
 end
 
 local positioning = false
+-- Where each separate window belongs (frame -> {x, y, w, h}), so we can put
+-- it back if the game nudges it (its own save/restore of chat positions
+-- drifts a little each time).
+local spotsByFrame = {}
+
 local function doPosition(l)
+  wipe(spotsByFrame)
   local a = ns.QuadArea(l)
   local n = ns.SlotCount(l)
   local cw, ch, spots
@@ -327,6 +333,7 @@ local function doPosition(l)
       cf:ClearAllPoints()
       cf:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", spots[k][1], spots[k][2])
       cf:SetSize(cw, ch)
+      spotsByFrame[cf] = { spots[k][1], spots[k][2], cw, ch }
       cf:Show()
       if FCF_SavePositionAndDimensions then pcall(FCF_SavePositionAndDimensions, cf) end
     end
@@ -464,6 +471,28 @@ function ns.EnforceLayout()
     if cf then syncChannels(cf, tab) end
   end
 end
+
+-- Twice a second, snap any separate window that moved back into place.
+local guard = CreateFrame("Frame")
+local guardElapsed = 0
+guard:SetScript("OnUpdate", function(_, dt)
+  guardElapsed = guardElapsed + dt
+  if guardElapsed < 0.5 then return end
+  guardElapsed = 0
+  local l = ns.db and ns.ActiveLayout()
+  if not l or ns.SlotCount(l) == 0 then wipe(spotsByFrame) return end
+  for cf, s in pairs(spotsByFrame) do
+    local left, bottom = cf:GetLeft(), cf:GetBottom()
+    if left and bottom and not (IsMouseButtonDown("LeftButton") and cf:IsMouseOver()) then
+      if math.abs(left - s[1]) > 1 or math.abs(bottom - s[2]) > 1
+        or math.abs(cf:GetWidth() - s[3]) > 1 or math.abs(cf:GetHeight() - s[4]) > 1 then
+        cf:ClearAllPoints()
+        cf:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", s[1], s[2])
+        cf:SetSize(s[3], s[4])
+      end
+    end
+  end
+end)
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")

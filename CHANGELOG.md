@@ -1,5 +1,10 @@
 # Chat Master
 
+## 1.6.2
+- Fixed: "Copy Character Name" (and other actions in the player menu opened from chat) was blocked. Chat Master no longer sits in front of Blizzard's link clicks.
+- Fixed: in Quad and Stacked layouts the top window slowly slid to the side. Windows now snap back into place.
+- The friends button is back, just above the top-right corner of the main chat window. Friends is also in the chat tab right-click menu. Don't want it? Untick "Show the friends button" in the options.
+
 ## 1.6.1
 - Right-click any chat tab for Chat Master options, tab layouts, or to copy that window.
 

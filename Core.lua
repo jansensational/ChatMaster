@@ -14,6 +14,7 @@ ns.defaults = {
   timeFormat    = "%H:%M",
   urls          = true,
   copyButton    = true,
+  showFriends   = true,
   -- edit box / history
   sticky        = true,
   arrowKeys     = true,

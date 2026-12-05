@@ -145,6 +145,7 @@ end
 function ns.ApplyAll()
   ns.ForEachChatFrame(ns.SkinChatFrame)
   if ns.SkinEditBoxes then ns.SkinEditBoxes() end
+  if ns.PlaceFriendsButton then pcall(ns.PlaceFriendsButton) end
 end
 
 -- Show the copy / jump-to-bottom buttons only when they're useful.
@@ -179,6 +180,29 @@ local function skinLater()
   end)
 end
 
+-- The friends / social button sits on the side bar we hide, so give it its
+-- own spot: just above the top-right corner of the main chat window.
+function ns.PlaceFriendsButton()
+  local b = _G.QuickJoinToastButton or _G.FriendsMicroButton
+  if not b or InCombatLockdown() then return end
+  b.cmOrigParent = b.cmOrigParent or b:GetParent()
+  if ns.db.showFriends == false then
+    b:SetParent(hiddenParent)
+    return
+  end
+  if not ns.db.hideButtons then
+    -- Side bar is shown: the button stays where Blizzard puts it.
+    b:SetParent(b.cmOrigParent)
+    return
+  end
+  b:SetParent(UIParent)
+  b:SetFrameStrata("LOW")
+  b:ClearAllPoints()
+  b:SetPoint("BOTTOMRIGHT", ChatFrame1, "TOPRIGHT", 4, 4)
+  b:SetScale(0.85)
+  b:Show()
+end
+
 function ns.InitSkin()
   if ns.db.tabIdleAlpha == nil then
     ns.db.tabIdleAlpha = (ns.db.fadeTabs == false) and 1 or 0
@@ -188,7 +212,10 @@ function ns.InitSkin()
     hideForever(_G.ChatFrameChannelButton)
     hideForever(_G.ChatFrameToggleVoiceDeafenButton)
     hideForever(_G.ChatFrameToggleVoiceMuteButton)
-    hideForever(_G.QuickJoinToastButton)
+  end
+  ns.PlaceFriendsButton()
+  if FCF_UpdateButtonSide then
+    hooksecurefunc("FCF_UpdateButtonSide", function() pcall(ns.PlaceFriendsButton) end)
   end
 
   ns.ApplyAll()

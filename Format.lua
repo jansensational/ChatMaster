@@ -77,7 +77,7 @@ end
 local function linkWord(word)
   local core, tail = word:match("^(.-)([%.,!%?%)%]\"']*)$")
   if core ~= "" and isURL(core) then
-    return "|cff3fa9f5|Hcmurl:" .. core .. "|h[" .. core .. "]|h|r" .. tail
+    return "|cff3fa9f5|Haddon:ChatMaster:url:" .. core .. "|h[" .. core .. "]|h|r" .. tail
   end
 end
 
@@ -134,20 +134,31 @@ function ns.HookChatFrame(cf)
     return orig(self, text, ...)
   end
 
-  -- Handle clicks on our URL links before Blizzard's handler sees them.
-  local onClick = cf:GetScript("OnHyperlinkClick")
-  cf:SetScript("OnHyperlinkClick", function(self, link, linkText, button, ...)
-    if not ns.IsSecret(link) and type(link) == "string" then
-      local url = link:match("^cmurl:(.+)$")
-      if url then
-        ns.ShowURL(url)
-        return
-      end
-    end
-    if onClick then return onClick(self, link, linkText, button, ...) end
-  end)
+  -- Watch link clicks AFTER Blizzard's own handler. Never replace that
+  -- handler: anything it opens (like the player menu's "Copy Character Name")
+  -- would then count as addon code and get blocked.
+  cf:HookScript("OnHyperlinkClick", function(_, link) ns.HandleLink(link) end)
+end
+
+-- Our URL links: "addon:ChatMaster:url:<url>" (old lines: "cmurl:<url>").
+local lastLink, lastTime
+function ns.HandleLink(link)
+  if ns.IsSecret(link) or type(link) ~= "string" then return end
+  local url = link:match("^addon:ChatMaster:url:(.+)$") or link:match("^cmurl:(.+)$")
+  if not url then return end
+  -- The click can arrive both here and through EventRegistry; open once.
+  local now = GetTime()
+  if link == lastLink and lastTime == now then return end
+  lastLink, lastTime = link, now
+  ns.ShowURL(url)
 end
 
 function ns.InitFormat()
   ns.ForEachChatFrame(ns.HookChatFrame)
+  -- Modern clients pass "addon:" links to addons through EventRegistry.
+  if EventRegistry and EventRegistry.RegisterCallback then
+    pcall(EventRegistry.RegisterCallback, EventRegistry, "SetItemRef", function(_, link)
+      ns.HandleLink(link)
+    end, ns)
+  end
 end
