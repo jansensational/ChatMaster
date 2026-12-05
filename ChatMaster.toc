@@ -4,6 +4,7 @@
 ## Author: JeanBob Eerste
 ## Version: @project-version@
 ## X-Curse-Project-ID: 1852544
+## X-Wago-ID: kNMPzrGz
 ## IconTexture: Interface\Icons\INV_Letter_15
 ## SavedVariables: ChatMasterDB
 ## SavedVariablesPerCharacter: ChatMasterCharDB
