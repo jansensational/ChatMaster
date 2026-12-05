@@ -1,0 +1,43 @@
+# Package Chat Master and upload it whenever a version tag is pushed.
+# Uses the BigWigs packager: https://github.com/BigWigsMods/packager
+#
+# Push a tag like "v1.3.0" and this workflow:
+#   - zips the addon (folder "TooltipMaster" at the zip root, files in .pkgmeta's ignore list left out)
+#   - writes the tag into the TOC's ## Version (@project-version@)
+#   - builds a changelog from the commits since the last tag
+#   - uploads to CurseForge / Wago / WoWInterface when their token secret and project ID are set,
+#     and always creates a GitHub release with the zip attached.
+# The TOC's "## Interface: 16001" is what marks the upload as a WoW: Forever file.
+
+name: Package and release
+
+on:
+  push:
+    tags:
+      - "**"
+
+permissions:
+  contents: write   # lets the packager create the GitHub release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    env:
+      # Add these under Settings > Secrets and variables > Actions. Any you leave out is skipped.
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      CF_API_TOKEN: ${{ secrets.CF_API_KEY }}       # newer packager name for the same token
+      WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+      WOWI_API_TOKEN: ${{ secrets.WOWI_API_TOKEN }}
+      # Provided by GitHub automatically, nothing to add:
+      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+      GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Clone project
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # full history, for the changelog
+
+      - name: Package and release
+        uses: BigWigsMods/packager@v2
