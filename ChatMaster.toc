@@ -19,4 +19,5 @@ History.lua
 Tabs.lua
 TabsUI.lua
 Filters.lua
+TabMenu.lua
 Options.lua

@@ -1,5 +1,8 @@
 # Chat Master
 
+## 1.6.1
+- Right-click any chat tab for Chat Master options, tab layouts, or to copy that window.
+
 ## 1.6.0
 - First public release.
 - Cleaner chat windows: own background with adjustable darkness, side buttons hidden, tabs that fade when you're not hovering.

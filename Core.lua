@@ -83,7 +83,7 @@ driver:SetScript("OnEvent", function(_, event, arg1)
     ns.charDB = ChatMasterCharDB
     if ns.RestoreChatLog then pcall(ns.RestoreChatLog) end
   elseif event == "PLAYER_LOGIN" then
-    for _, step in ipairs({ "InitFormat", "InitSkin", "InitEditBox", "InitFilters", "BuildOptions" }) do
+    for _, step in ipairs({ "InitFormat", "InitSkin", "InitEditBox", "InitFilters", "InitTabMenu", "BuildOptions" }) do
       if ns[step] then
         local ok, err = pcall(ns[step])
         if not ok then geterrorhandler()(err) end
