@@ -3,6 +3,7 @@
 ## Notes: A cleaner chat: minimal windows, short channel names, timestamps, clickable URLs, copy chat, sticky channels and history that survives reloads.
 ## Author: JeanBob Eerste
 ## Version: @project-version@
+## X-Curse-Project-ID: 1852544
 ## IconTexture: Interface\Icons\INV_Letter_15
 ## SavedVariables: ChatMasterDB
 ## SavedVariablesPerCharacter: ChatMasterCharDB
