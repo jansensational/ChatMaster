@@ -262,7 +262,29 @@ function ns.SlotLabel(l, k)
   return "middle"
 end
 
+local STACK_LINES = 6
+
+-- Height of a chat window that shows `lines` lines of its current font.
+local function linesHeight(cf, lines)
+  local _, size = cf:GetFont()
+  size = tonumber(size) or 14
+  local spacing = (cf.GetSpacing and tonumber(cf:GetSpacing())) or 0
+  return math.ceil(lines * (size + spacing) + 6)
+end
+
+-- Stacked windows have their own spot: narrower than the quad (2/3 of its
+-- width) and as tall as STACK_LINES lines each, so only x, y, w are kept.
+local function stackArea(l)
+  if not l.stack then
+    local q = l.quad
+    l.stack = q and { x = q.x, y = q.y, w = math.floor(q.w * 2 / 3 + 0.5) }
+      or { x = 20, y = 40, w = math.floor(UIParent:GetWidth() * 0.3) }
+  end
+  return l.stack
+end
+
 function ns.QuadArea(l)
+  if l.arrangement == "stacked" then return stackArea(l) end
   if not l.quad then
     l.quad = {
       x = 20, y = 40,
@@ -310,7 +332,13 @@ local function doPosition(l)
   local cw, ch, spots
   if l.arrangement == "stacked" then
     cw = a.w
-    ch = (a.h - n * TAB_H - (n - 1) * GAP) / n
+    ch = 0
+    for k = 1, math.min(n, #l.tabs) do
+      local cf = frameFor(l, k)
+      if cf then ch = math.max(ch, linesHeight(cf, STACK_LINES)) end
+    end
+    if ch == 0 then ch = linesHeight(ChatFrame1, STACK_LINES) end
+    a.h = n * ch + n * TAB_H + (n - 1) * GAP -- for the mover box
     spots = {}
     for k = 1, n do spots[k] = { a.x, a.y + (n - k) * (ch + TAB_H + GAP) } end
   else
@@ -374,6 +402,15 @@ end
 local function hookDock()
   for _, fn in ipairs({ "FCF_DockUpdate", "FCFDock_UpdateTabs" }) do
     if _G[fn] then hooksecurefunc(fn, function() pcall(ns.AnchorQuadTabs) end) end
+  end
+  -- Stacked windows are sized in lines: follow font size changes.
+  if FCF_SetChatWindowFontSize then
+    hooksecurefunc("FCF_SetChatWindowFontSize", function()
+      local l = ns.ActiveLayout()
+      if l and l.arrangement == "stacked" then
+        C_Timer.After(0, function() pcall(ns.PositionQuad, l) end)
+      end
+    end)
   end
   -- Blizzard re-places the main chat window from time to time; put it back.
   if FCF_UpdateDockPosition then

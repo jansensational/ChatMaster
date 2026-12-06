@@ -59,8 +59,28 @@ local function skinTab(cf, name)
   cf.cmTab = tab
 end
 
+-- Blizzard's own hover timing, remembered so "Default" can put it back.
+local blizzShowDelay = CHAT_TAB_SHOW_DELAY
+local blizzFadeTime = CHAT_FRAME_FADE_TIME
+
+-- How fast tabs appear when the mouse moves over a chat window.
+-- "instant": no wait, no fade. "quick": no wait. "slow": twice Blizzard's wait.
+local function applyReveal()
+  local mode = ns.db.tabReveal or "default"
+  if blizzShowDelay then
+    local delay = blizzShowDelay
+    if mode == "instant" or mode == "quick" then delay = 0
+    elseif mode == "slow" then delay = math.max(0.5, blizzShowDelay * 2) end
+    CHAT_TAB_SHOW_DELAY = delay
+  end
+  if blizzFadeTime then
+    CHAT_FRAME_FADE_TIME = (mode == "instant") and 0.01 or blizzFadeTime
+  end
+end
+
 -- Tab visibility when the mouse is not over the chat: 0 hidden, 0.5 faint, 1 shown.
 function ns.ApplyTabAlpha()
+  applyReveal()
   local a = ns.db.tabIdleAlpha or 0
   CHAT_FRAME_TAB_SELECTED_NOMOUSE_ALPHA = a
   CHAT_FRAME_TAB_NORMAL_NOMOUSE_ALPHA = a

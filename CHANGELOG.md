@@ -1,5 +1,10 @@
 # Chat Master
 
+## 1.6.3
+- New option "Tabs appear on hover": Instantly, Quick, Blizzard default or Slow. Find it under Window in the options.
+- Fixed: Alt+Up/Down didn't recall sent messages. Now both Up/Down and Alt+Up/Down work.
+- Stacked windows are now 6 lines tall each (they follow your chat font size) and narrower. Move them or change the width with "Move / resize windows" in /cm tabs.
+
 ## 1.6.2
 - Fixed: "Copy Character Name" (and other actions in the player menu opened from chat) was blocked. Chat Master no longer sits in front of Blizzard's link clicks.
 - Fixed: in Quad and Stacked layouts the top window slowly slid to the side. Windows now snap back into place.

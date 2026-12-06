@@ -93,6 +93,33 @@ local function build()
   tabBtn:SetPoint("LEFT", tabText, "RIGHT", 8, 0)
   panel:HookScript("OnShow", refreshTabs)
 
+  -- How fast tabs appear on hover
+  y = y - 30
+  local REVEAL = {
+    { "instant", "Instantly" }, { "quick", "Quick" },
+    { "default", "Blizzard default" }, { "slow", "Slow" },
+  }
+  local revealText = S.Text(panel, "GameFontHighlight", "Tabs appear on hover:")
+  revealText:SetPoint("TOPLEFT", 20, y)
+  local function revealMode()
+    for i, m in ipairs(REVEAL) do
+      if m[1] == (ns.db.tabReveal or "default") then return i end
+    end
+    return 3
+  end
+  local revealBtn
+  local function refreshReveal() revealBtn:SetText(REVEAL[revealMode()][2]) end
+  revealBtn = S.Button(panel, "", 130, function()
+    ns.db.tabReveal = REVEAL[revealMode() % #REVEAL + 1][1]
+    ns.ApplyTabAlpha()
+    refreshReveal()
+  end, "How fast the tabs show up when you move the mouse over a chat window.\n"
+    .. "Instantly: no wait and no fade.  Quick: no wait, short fade.\n"
+    .. "Blizzard default: a short wait.  Slow: a longer wait, so tabs don't flash when the mouse passes over.\n"
+    .. "Does nothing if tabs are set to Always shown.")
+  revealBtn:SetPoint("LEFT", revealText, "RIGHT", 8, 0)
+  panel:HookScript("OnShow", refreshReveal)
+
   y = y - 32
   local reload = S.Button(panel, "Reload UI", 110, ReloadUI)
   reload:SetPoint("TOPLEFT", 20, y)

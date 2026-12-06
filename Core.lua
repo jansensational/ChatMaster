@@ -6,6 +6,7 @@ ns.defaults = {
   bgAlpha      = 0.35,
   hideButtons  = true,
   fadeTabs     = true,
+  tabReveal    = "default",
   fontOutline  = false,
   editBoxTop   = false,
   -- text

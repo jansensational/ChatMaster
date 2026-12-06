@@ -68,6 +68,15 @@ local function place(eb, cf)
   eb:SetHeight(22)
 end
 
+-- Arrow-key mode. With "arrows without Alt" on, plain Up/Down recall sent
+-- messages, but WoW then ignores Alt+Up/Down. So while Alt is held we switch
+-- the box back to Alt mode and both ways work.
+local function arrowMode(eb)
+  if not eb.SetAltArrowKeyMode then return end
+  local alt = IsAltKeyDown and IsAltKeyDown()
+  eb:SetAltArrowKeyMode((not ns.db.arrowKeys) or alt and true or false)
+end
+
 local function skin(eb, cf)
   if not skinned[eb] then
     skinned[eb] = cf
@@ -88,7 +97,7 @@ local function skin(eb, cf)
     if ns.HookHistory then ns.HookHistory(eb) end
   end
   pcall(place, eb, cf)
-  if eb.SetAltArrowKeyMode then eb:SetAltArrowKeyMode(not ns.db.arrowKeys) end
+  arrowMode(eb)
   colorBorder(eb)
 end
 
@@ -118,8 +127,17 @@ function ns.InitEditBox()
       local cf = skinned[eb]
       if cf then
         pcall(place, eb, cf)
-        if eb.SetAltArrowKeyMode then eb:SetAltArrowKeyMode(not ns.db.arrowKeys) end
+        arrowMode(eb)
       end
+    end)
+  end
+
+  local mods = CreateFrame("Frame")
+  local ok = pcall(mods.RegisterEvent, mods, "MODIFIER_STATE_CHANGED")
+  if ok then
+    mods:SetScript("OnEvent", function(_, _, key)
+      if key ~= "LALT" and key ~= "RALT" then return end
+      for eb in pairs(skinned) do pcall(arrowMode, eb) end
     end)
   end
 end

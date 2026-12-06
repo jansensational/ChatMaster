@@ -452,7 +452,7 @@ function ns.ShowQuadMover(l)
     text:SetPoint("CENTER", 0, 14)
     text:SetText("Drag to move - drag the corner to resize")
     local function save()
-      local q = mover.layout.quad
+      local q = ns.QuadArea(mover.layout)
       local wasApplied = ns.charDB.layoutId == mover.layout.id
         and ns.charDB.appliedId == mover.layout.id and ns.charDB.appliedRev == mover.layout.rev
       q.x, q.y = math.floor(mover:GetLeft() + 0.5), math.floor(mover:GetBottom() + 0.5)
@@ -462,6 +462,11 @@ function ns.ShowQuadMover(l)
         -- Only the position changed: move the windows, no full rebuild needed.
         ns.PositionQuad(mover.layout)
         ns.charDB.appliedRev = mover.layout.rev
+      end
+      if mover.layout.arrangement == "stacked" then
+        -- Height is set by the line count: snap the box to the windows.
+        if not wasApplied then pcall(ns.PositionQuad, mover.layout) end
+        if q.h then mover:SetHeight(q.h) end
       end
       if f and f:IsShown() then f:Refresh() end
     end
@@ -479,6 +484,12 @@ function ns.ShowQuadMover(l)
   end
   mover.layout = l
   local q = ns.QuadArea(l)
+  if l.arrangement == "stacked" and not q.h then
+    q.h = 6 * 20 * ns.SlotCount(l)
+  end
+  local minH = l.arrangement == "stacked" and 60 or 220
+  if mover.SetResizeBounds then mover:SetResizeBounds(200, minH)
+  elseif mover.SetMinResize then mover:SetMinResize(200, minH) end
   mover:ClearAllPoints()
   mover:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", q.x, q.y)
   mover:SetSize(q.w, q.h)
